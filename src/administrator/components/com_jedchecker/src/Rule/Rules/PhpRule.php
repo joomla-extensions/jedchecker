@@ -167,7 +167,10 @@ class PhpRule extends AbstractRule
             $origLine = $origContent[$line_number];
 
             foreach ($testObject->tests as $singleTest) {
-                if (preg_match($singleTest->regex, $line)) {
+                if (
+                    preg_match($singleTest->regex, $line)
+                    && $this->isRelevantMatch($line, $singleTest->test)
+                ) {
                     $highlightedLine = str_ireplace($singleTest->test, '<b>' . $singleTest->test . '</b>', $origLine);
                     $highlightedLine = htmlspecialchars($highlightedLine, ENT_NOQUOTES);
                     $highlightedLine = str_replace(['&lt;b&gt;', '&lt;/b&gt;'], ['<b>', '</b>'], $highlightedLine);
@@ -257,6 +260,76 @@ class PhpRule extends AbstractRule
 
             $this->tests[] = $newTest;
         }
+    }
+
+    /**
+     * Checks whether a compatibility pattern represents a relevant PHP match.
+     *
+     * @param   string  $line  Cleaned PHP source line
+     * @param   string  $name  Pattern name
+     *
+     * @return  boolean
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function isRelevantMatch(string $line, string $name): bool
+    {
+        if (! preg_match('/^[a-z_][a-z0-9_]*$/i', $name)) {
+            return true;
+        }
+
+        $tokens   = token_get_all('<?php ' . $line);
+        $name     = strtolower($name);
+        $previous = null;
+
+        foreach ($tokens as $index => $token) {
+            if (\is_array($token)) {
+                if (\in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
+                    continue;
+                }
+
+                if (
+                    \in_array($token[0], [T_STRING, T_NAME_FULLY_QUALIFIED], true)
+                    && strtolower(ltrim($token[1], '\\')) === $name
+                    && ! \in_array(
+                        $previous,
+                        [
+                            T_OBJECT_OPERATOR,
+                            T_DOUBLE_COLON,
+                            T_FUNCTION,
+                            T_NEW,
+                            T_CONST,
+                            T_CLASS,
+                            T_INTERFACE,
+                            T_TRAIT,
+                        ],
+                        true
+                    )
+                ) {
+                    for ($next = $index + 1, $count = \count($tokens); $next < $count; $next++) {
+                        if (\is_array($tokens[$next])) {
+                            if (\in_array(
+                                $tokens[$next][0],
+                                [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT],
+                                true
+                            )) {
+                                continue;
+                            }
+
+                            break;
+                        }
+
+                        return $tokens[$next] === '(';
+                    }
+                }
+
+                $previous = $token[0];
+            } else {
+                $previous = null;
+            }
+        }
+
+        return false;
     }
 
     /**
