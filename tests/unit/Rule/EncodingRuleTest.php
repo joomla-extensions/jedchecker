@@ -45,4 +45,12 @@ class EncodingRuleTest extends RuleTestCase
 
         $this->assertSame(0, $this->runRule(EncodingRule::class)['count']['total']);
     }
+
+    public function testDoesNotFlagEncodingNamesInJamssRulePatterns(): void
+    {
+        $jamssRule = \dirname(__DIR__, 3) . '/src/administrator/components/com_jedchecker/src/Rule/Rules/JamssRule.php';
+        $this->createFiles(['JamssRule.php' => file_get_contents($jamssRule)]);
+
+        $this->assertSame([], self::issues($this->runRule(EncodingRule::class), 'warning', 'JamssRule.php'));
+    }
 }
