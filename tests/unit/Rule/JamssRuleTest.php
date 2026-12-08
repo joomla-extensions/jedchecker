@@ -10,6 +10,7 @@
 
 namespace Joomla\Component\Jedchecker\Tests\Unit\Rule;
 
+use Joomla\CMS\Factory;
 use Joomla\Component\Jedchecker\Administrator\Rule\Rules\JamssRule;
 use Joomla\Component\Jedchecker\Tests\Unit\RuleTestCase;
 
@@ -70,20 +71,21 @@ class JamssRuleTest extends RuleTestCase
         $this->assertHasMessage('COM_JEDCHECKER_ERROR_JAMSS_STRINGFilesMan', $warnings);
     }
 
-    public function testDeepSearchStillMatchesEncodingFunctions(): void
+    public function testDeepScanIsEnabledWhenRequestParameterExists(): void
     {
         $this->createFiles(['foo.php' => "<?php\nbase64_encode(\$payload);\n"]);
 
-        $originalGet      = $_GET;
-        $_GET['deepscan'] = '';
+        self::assertSame([], self::issues($this->runRule(JamssRule::class), 'warning', 'foo.php'));
+
+        Factory::setInput(['deepscan' => '']);
 
         try {
             $warnings = self::issues($this->runRule(JamssRule::class), 'warning', 'foo.php');
         } finally {
-            $_GET = $originalGet;
+            Factory::setInput([]);
         }
 
-        $this->assertHasMessage('COM_JEDCHECKER_ERROR_JAMSS_STRINGbase64_encode', $warnings);
+        self::assertHasMessage('COM_JEDCHECKER_ERROR_JAMSS_STRINGbase64_encode', $warnings);
     }
 
     public function testReportsSuspiciousFileNames(): void

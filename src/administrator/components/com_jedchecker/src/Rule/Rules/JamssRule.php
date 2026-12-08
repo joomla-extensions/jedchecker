@@ -13,6 +13,7 @@
 
 namespace Joomla\Component\Jedchecker\Administrator\Rule\Rules;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\Component\Jedchecker\Administrator\Helper\CheckerHelper;
 use Joomla\Component\Jedchecker\Administrator\Rule\AbstractRule;
@@ -105,7 +106,7 @@ class JamssRule extends AbstractRule
             )
         );
 
-        $this->initJamss();
+        $this->initJamss(Factory::getApplication()->getInput()->exists('deepscan'));
 
         foreach ($files as $file) {
             $this->find($file);
@@ -317,7 +318,7 @@ class JamssRule extends AbstractRule
 
         // Patterns End
 
-        if (isset($_GET['deepscan'])) {
+        if ($deepscan) {
             $patterns = array_merge($jamssPatterns, explode('|', $jamssStrings), explode('|', $jamssDeepSearchStrings));
         } else {
             $patterns = array_merge($jamssPatterns, explode('|', $jamssStrings));
