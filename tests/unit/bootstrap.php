@@ -27,5 +27,6 @@ $root = \dirname(__DIR__, 2);
 require_once $root . '/vendor/autoload.php';
 
 require_once __DIR__ . '/Stubs/Text.php';
+require_once __DIR__ . '/Stubs/Factory.php';
 require_once __DIR__ . '/Stubs/InputFilter.php';
 require_once __DIR__ . '/Stubs/LanguageHelper.php';
