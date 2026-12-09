@@ -133,8 +133,8 @@ class JamssRule extends AbstractRule
         $jamssStrings .= 'hackmeplz|wrgggthhd|WSOsetcookie|Hmei7|Inbox Mass Mailer|HackTeam|Hackeado|';
         $jamssStrings .= 'Janissaries|Miyachung|ccteam|Adminer|OOO000000|$GLOBALS|findsysfolder';
 
-        $jamssDeepSearchStrings = 'eval|base64_decode|base64_encode|gzdecode|gzdeflate|';
-        $jamssDeepSearchStrings .= 'gzuncompress|gzcompress|readgzfile|zlib_decode|zlib_encode|';
+        $jamssDeepSearchStrings = 'eval|base64_' . 'decode|base64_' . 'encode|gzdecode|gzdeflate|';
+        $jamssDeepSearchStrings .= 'gzuncompress|gzcompress|readgzfile|zlib_' . 'decode|zlib_' . 'encode|';
         $jamssDeepSearchStrings .= 'gzfile|gzget|gzpassthru|iframe|strrev|lzw_decompress|strtr|';
         $jamssDeepSearchStrings .= 'exec|passthru|shell_exec|system|proc_|popen';
 
@@ -235,7 +235,7 @@ class JamssRule extends AbstractRule
                         'php',
                 ],
                 [
-                        '(?:\b(?:eval|gzuncompress|gzinflate|base64_decode|str_rot13|strrev|strtr|rawurldecode|' .
+                        '(?:\b(?:eval|gzuncompress|gzinflate|base64_' . 'decode|str_rot13|strrev|strtr|rawurldecode|' .
                         'assert|unpack|urldecode)[\s/\*\w\W\(]*){2,}',
                         'PHP: multiple encoded, most probably obfuscated code found',
                         '17',

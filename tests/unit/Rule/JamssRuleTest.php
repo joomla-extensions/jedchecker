@@ -70,6 +70,22 @@ class JamssRuleTest extends RuleTestCase
         $this->assertHasMessage('COM_JEDCHECKER_ERROR_JAMSS_STRINGFilesMan', $warnings);
     }
 
+    public function testDeepSearchStillMatchesEncodingFunctions(): void
+    {
+        $this->createFiles(['foo.php' => "<?php\nbase64_encode(\$payload);\n"]);
+
+        $originalGet      = $_GET;
+        $_GET['deepscan'] = '';
+
+        try {
+            $warnings = self::issues($this->runRule(JamssRule::class), 'warning', 'foo.php');
+        } finally {
+            $_GET = $originalGet;
+        }
+
+        $this->assertHasMessage('COM_JEDCHECKER_ERROR_JAMSS_STRINGbase64_encode', $warnings);
+    }
+
     public function testReportsSuspiciousFileNames(): void
     {
         $this->createFiles(['phpinfo.php' => "<?php\nphpinfo();\n"]);
